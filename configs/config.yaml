@@ -1,0 +1,72 @@
+# Central configuration for the NIFTY options research system.
+#
+# This file is the ONLY place trade-affecting numbers should live.
+# Strategy, risk, and backtest code must read values from here (via
+# app.config.load_config) instead of hard-coding thresholds, capital,
+# or strikes.
+#
+# environment must stay "research" or "paper" -- "live" is intentionally
+# rejected by app.config.settings.AppConfig until live trading is a
+# deliberate, later phase of this project.
+environment: research
+
+capital:
+  total_capital: 1000000.0 # INR
+  currency: INR
+
+risk_limits:
+  max_trade_risk_pct: 2.0 # max capital at risk on a single trade
+  max_portfolio_risk_pct: 6.0 # max aggregate capital at risk, all open positions
+  max_drawdown_pct: 10.0 # halt new trades once breached
+  monthly_loss_limit_pct: 5.0 # halt new trades for the rest of the month once breached
+
+indicators:
+  sma_periods: [20, 50, 200]
+  ema_periods: [9, 21]
+  rsi_period: 14
+  atr_period: 14
+  adx_period: 14
+  bollinger_period: 20
+  bollinger_std_dev: 2.0
+
+volatility:
+  historical_vol_lookback_days: 30
+  iv_lookback_days: 252
+  iv_rank_lookback_days: 252
+  iv_percentile_lookback_days: 252
+
+# Placeholder thresholds only -- no strategies are implemented yet.
+# Future strategy modules must read these fields rather than embedding
+# numeric literals in strategy code.
+strategy_thresholds:
+  min_iv_rank_for_premium_selling: 50.0
+  max_iv_rank_for_premium_buying: 30.0
+  trend_strength_adx_threshold: 25.0
+  range_bound_atr_pct_threshold: 1.0
+
+transaction_costs:
+  brokerage_per_lot: 20.0 # flat brokerage per executed lot, INR
+  exchange_txn_charge_pct: 0.05
+  stt_pct: 0.05 # Securities Transaction Tax, % of premium (sell side, options)
+  gst_pct: 18.0 # GST on brokerage + exchange charges
+  stamp_duty_pct: 0.003
+
+slippage:
+  slippage_pct: 0.05 # assumed slippage as % of traded price
+  slippage_ticks: 1 # minimum slippage floor, in exchange ticks
+
+monte_carlo:
+  num_simulations: 10000
+  random_seed: 42
+  confidence_levels: [0.95, 0.99]
+
+database:
+  host: localhost
+  port: 5432
+  name: nifty_research
+  user: nifty_app
+  password: "" # leave blank; set via NIFTY_DB_PASSWORD env var instead
+  echo: false
+
+logging:
+  level: INFO
