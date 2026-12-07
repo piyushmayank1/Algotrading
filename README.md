@@ -8,11 +8,12 @@ toward eventual live trading, but never defaulting to it.
 
 ## Project status
 
-**Phase: architecture scaffolding only.** No trading strategy, strike
-selection, or execution logic has been implemented yet. This phase
-establishes the package structure, configuration system, structured
-logging, testing framework, and documentation that every later phase
-builds on. See `docs/architecture.md` for the full design.
+**Phase: architecture + minimal backend.** No trading strategy, strike
+selection, or execution logic has been implemented yet. What exists is
+the package structure, configuration system, structured logging, testing
+framework, documentation, and a minimal read-only FastAPI backend
+(health check + redacted config) that every later phase builds on. There
+is no frontend yet. See `docs/architecture.md` for the full design.
 
 ## Development rules
 
@@ -55,7 +56,7 @@ app/
   backtest/     # Backtesting engine (realistic costs + slippage)
   portfolio/    # Portfolio-level analytics
   analytics/    # Monte Carlo + statistical research utilities
-  api/          # Future FastAPI layer (not implemented yet)
+  api/          # FastAPI layer: GET /health, GET /config (minimal, read-only)
   utils/        # Structured logging and shared helpers
 configs/
   config.yaml   # Single source of truth for every tunable parameter
@@ -90,6 +91,35 @@ Lint and type-check:
 ruff check .
 mypy app
 ```
+
+## Backend
+
+Start the FastAPI backend (requires `pip install -e ".[dev]"` above to
+have been run first):
+
+```bash
+uvicorn app.api.main:app --reload --host 0.0.0.0 --port 8000
+# or:
+./scripts/run_backend.sh
+```
+
+Then visit `http://localhost:8000/docs` for interactive API docs, or:
+
+```bash
+curl http://localhost:8000/health
+curl http://localhost:8000/config
+```
+
+`GET /health` is a liveness check. `GET /config` returns the active,
+validated configuration with the database password redacted — it never
+exposes secrets. Both are read-only; there is no endpoint that places a
+trade or talks to a broker.
+
+## Frontend
+
+Not implemented yet. `app/api` currently only serves JSON (no UI); when a
+frontend is added, this section will document how to install and start
+it alongside the backend above.
 
 ## Configuration
 

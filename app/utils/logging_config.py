@@ -29,6 +29,20 @@ _RESERVED_LOG_RECORD_ATTRS = frozenset(logging.LogRecord(
 ).__dict__)
 
 
+class _StdoutHandler(logging.StreamHandler):
+    """A StreamHandler that always writes to the *current* ``sys.stdout``.
+
+    Binding to ``sys.stdout`` once at configure time would keep writing to
+    the original stream object even after something later replaces
+    ``sys.stdout`` (e.g. pytest's output capturing, or a REPL) -- so each
+    emit re-reads ``sys.stdout`` instead of relying on a stale reference.
+    """
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.stream = sys.stdout
+        super().emit(record)
+
+
 class JsonFormatter(logging.Formatter):
     """Renders each log record as a single JSON line."""
 
@@ -64,7 +78,7 @@ def configure_logging(level: str = "INFO") -> None:
     if _CONFIGURED:
         return
 
-    handler = logging.StreamHandler(stream=sys.stdout)
+    handler = _StdoutHandler(stream=sys.stdout)
     handler.setFormatter(JsonFormatter())
 
     root = logging.getLogger()
